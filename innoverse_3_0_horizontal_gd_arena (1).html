@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INNOVERSE 3.0 // Group Discussion Championship — Horizontal Arena</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Syne, Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            stoneCanvas: '#ECEAE4',
+            boneLight: '#F4F2EC',
+            obsidian: '#141414',
+            hairline: '#C9C5BB',
+            petroleum: '#0B252C',
+            petroleumDeep: '#07191E',
+            petroleumCard: '#11333C',
+            vermilion: '#D9381E',
+            ember: '#EA580C',
+            crimsonAlert: '#BE123C',
+          },
+          fontFamily: {
+            display: ['Syne', 'Space Grotesk', 'sans-serif'],
+            grotesk: ['Space Grotesk', 'Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-stone: #ECEAE4;
+      --bg-bone: #F4F2EC;
+      --ink-obsidian: #141414;
+      --border-hairline: #C9C5BB;
+      --teal-deep: #0B252C;
+      --accent-vermilion: #D9381E;
+      --accent-ember: #EA580C;
+      --accent-crimson: #BE123C;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-stone);
+      color: var(--ink-obsidian);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      html, body {
+        overflow: hidden;
+      }
+    }
+
+    /* Subtle architectural grid texture */
+    .editorial-grid-bg {
+      background-color: #ECEAE4;
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 20, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.04) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+
+    /* Smooth horizontal camera glide across 5 full-viewport slides */
+    #horizontal-track {
+      display: flex;
+      width: 500vw;
+      height: calc(100vh - 108px);
+      margin-top: 64px;
+      margin-bottom: 44px;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .arena-slide {
+      width: 100vw;
+      height: 100%;
+      flex-shrink: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .arena-slide {
+        overflow-y: hidden;
+      }
+    }
+
+    /* Tabular numerals prevent layout shift during countdown */
+    .tabular-digits {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+    }
+
+    /* Custom subtle scrollbar for internal card grids */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(20, 20, 20, 0.05);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #141414;
+    }
+
+    /* Warning & Expired visual animations */
+    @keyframes emberPulse {
+      0%, 100% {
+        box-shadow: inset 0 0 0 2px #EA580C;
+      }
+      50% {
+        box-shadow: inset 0 0 0 5px #EA580C;
+      }
+    }
+
+    @keyframes crimsonFlash {
+      0%, 100% {
+        background-color: #BE123C;
+        color: #F4F2EC;
+      }
+      50% {
+        background-color: #141414;
+        color: #F4F2EC;
+      }
+    }
+
+    .timer-warning-glow {
+      animation: emberPulse 1.4s infinite ease-in-out;
+    }
+
+    .timer-expired-banner {
+      animation: crimsonFlash 1s infinite ease-in-out;
+    }
+
+    /* Hide number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-vermilion selection:text-white editorial-grid-bg">
+
+  <!-- Non-blocking Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-20 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- FIXED TOP HEADER BAR (HEIGHT: 64PX)                                     -->
+  <!-- ======================================================================= -->
+  <header class="fixed top-0 left-0 right-0 h-16 z-40 bg-boneLight/95 backdrop-blur-md border-b border-obsidian px-4 lg:px-8 flex items-center justify-between gap-3">
+
+    <!-- Left: Brand Identity & Active Room Selector -->
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" onclick="goToSlide(0)" class="flex items-center gap-2.5 text-left group shrink-0">
+        <span class="w-8 h-8 rounded-full bg-obsidian text-boneLight group-hover:bg-vermilion transition-colors flex items-center justify-center font-display font-extrabold text-sm">
+          ✦
+        </span>
+        <div class="leading-none">
+          <span class="font-display font-extrabold text-sm sm:text-base tracking-tight uppercase block">
+            INNOVERSE 3.0 <span class="text-vermilion">//</span> GD ARENA
+          </span>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-obsidian/60 hidden sm:block mt-0.5">
+            HORIZONTAL STAGE SYSTEM
+          </span>
+        </div>
+      </button>
+
+      <!-- Active Room Selector Pills -->
+      <div class="hidden md:flex items-center bg-stoneCanvas border border-obsidian rounded-full p-0.5 ml-2" role="group" aria-label="Room Selector">
+        <button type="button" data-room="ROOM 106" onclick="selectRoom(this)" class="room-pill px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider bg-obsidian text-boneLight transition-all">
+          ROOM 106
+        </button>
+        <button type="button" data-room="ROOM 109" onclick="selectRoom(this)" class="room-pill px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider text-obsidian hover:bg-obsidian/10 transition-all">
+          ROOM 109
+        </button>
+        <button type="button" data-room="ROOM 03" onclick="selectRoom(this)" class="room-pill px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider text-obsidian hover:bg-obsidian/10 transition-all">
+          ROOM 03
+        </button>
+        <button type="button" data-room="FINALE STAGE" onclick="selectRoom(this)" class="room-pill px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider text-vermilion hover:bg-vermilion hover:text-white transition-all">
+          FINALE STAGE
+        </button>
+    <!-- Center: 5 Horizontal Slide Navigation Tabs with Animated Sliding Underline -->
+    <nav aria-label="Horizontal Slides" class="hidden xl:flex items-center relative h-full">
+      <div class="flex items-center gap-1 relative h-full" id="nav-tabs-wrapper">
+        <button type="button" onclick="goToSlide(0)" data-slide="0" class="slide-nav-btn px-3 h-full flex items-center font-mono text-[11px] font-bold uppercase tracking-wider text-obsidian transition-colors">
+          01 WELCOME
+        </button>
+        <button type="button" onclick="goToSlide(1)" data-slide="1" class="slide-nav-btn px-3 h-full flex items-center font-mono text-[11px] font-bold uppercase tracking-wider text-obsidian/55 hover:text-obsidian transition-colors">
+          02 STAGE &amp; TIMER
+        </button>
+        <button type="button" onclick="goToSlide(2)" data-slide="2" class="slide-nav-btn px-3 h-full flex items-center font-mono text-[11px] font-bold uppercase tracking-wider text-obsidian/55 hover:text-obsidian transition-colors">
+          03 TOPIC BANK
+        </button>
+        <button type="button" onclick="goToSlide(3)" data-slide="3" class="slide-nav-btn px-3 h-full flex items-center font-mono text-[11px] font-bold uppercase tracking-wider text-obsidian/55 hover:text-obsidian transition-colors">
+          04 ADD &amp; SYNC
+        </button>
+        <button type="button" onclick="goToSlide(4)" data-slide="4" class="slide-nav-btn px-3 h-full flex items-center font-mono text-[11px] font-bold uppercase tracking-wider text-obsidian/55 hover:text-obsidian transition-colors">
+          05 RULES &amp; FORMAT
+        </button>
+        <!-- Sliding Vermilion Indicator Line -->
+        <div id="nav-sliding-underline" class="absolute bottom-0 left-0 h-[3px] bg-vermilion transition-all duration-500 ease-out" style="width: 102px; transform: translateX(0px);"></div>
+      </div>
+    </nav>
+
+    <!-- Right: Persistent Live Mini-Timer Badge + Quick 1x Chime + Fullscreen -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Persistent Mini-Timer (Click jumps to Slide 02 Arena) -->
+      <button type="button" onclick="goToSlide(1)" title="Jump to Live Timer Stage" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-petroleum text-boneLight border border-obsidian hover:bg-petroleumCard transition-colors">
+        <span id="mini-timer-dot" class="w-2 h-2 rounded-full bg-vermilion"></span>
+        <span id="mini-timer-readout" class="tabular-digits font-mono text-xs font-extrabold tracking-tight">13:00</span>
+      </button>
+
+      <!-- Quick 1x Chime Button -->
+      <button type="button" onclick="triggerBell(1)" title="Ring Single Brass Chime [B]" class="px-3 py-1.5 rounded-full border border-obsidian bg-boneLight hover:bg-vermilion hover:text-white hover:border-vermilion font-mono text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5">
+        <span>🔔</span>
+        <span class="hidden sm:inline">1× CHIME</span>
+      </button>
+
+      <!-- Fullscreen Projector Toggle -->
+      <button type="button" onclick="toggleProjectorFullscreen()" title="Fullscreen Projector Mode" class="w-8 h-8 rounded-full border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight flex items-center justify-center font-mono text-xs font-bold transition-colors">
+        ↗
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- HORIZONTAL 5-SLIDE VIEWPORT TRACK (500VW WIDE)                          -->
+  <!-- ======================================================================= -->
+  <main id="horizontal-track">
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 01 / 05 — FULL-SCREEN WELCOME LOBBY STAGE (OPENING SCREEN)      -->
+    <!-- ===================================================================== -->
+    <section class="arena-slide px-4 lg:px-8 py-4 lg:py-5 flex flex-col justify-between">
+      <div class="max-w-[1520px] w-full mx-auto h-full bg-boneLight border border-obsidian rounded-2xl p-6 sm:p-10 lg:p-12 flex flex-col justify-between relative overflow-hidden shadow-sm">
+
+        <!-- Architectural Orbital Rings & Geometric Compass Motif -->
+        <div aria-hidden="true" class="pointer-events-none absolute -right-28 -top-28 w-[520px] h-[520px] rounded-full border border-obsidian/10"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute right-10 top-10 w-[340px] h-[340px] rounded-full border border-vermilion/25"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute right-48 top-48 w-3 h-3 rounded-full bg-vermilion"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -left-24 -bottom-24 w-96 h-96 rounded-full bg-petroleum/[0.04] blur-2xl"></div>
+
+        <!-- Top Editorial Strip -->
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-obsidian">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-full bg-obsidian text-boneLight font-mono text-xs font-extrabold uppercase tracking-widest">
+              01 / 05 • LOBBY STAGE
+            </span>
+            <span class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-vermilion">
+              INNOVERSE 3.0 • FLAGSHIP COMMUNICATION &amp; LEADERSHIP ARENA
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-obsidian/70">
+            <span class="w-2 h-2 rounded-full bg-petroleum animate-pulse"></span>
+            <span id="welcome-room-readout">VENUE: ROOM 106 • STANDBY FOR PARTICIPANTS</span>
+          </div>
+        </div>
+
+        <!-- Monumental Centerpiece Hero -->
+        <div class="relative z-10 my-6 lg:my-0 flex-1 flex flex-col justify-center">
+          <div class="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-[0.25em] text-obsidian/60 mb-4">
+            <span class="w-10 h-[1.5px] bg-vermilion"></span>
+            <span>OFFICIAL PARTICIPANT WELCOME SCREEN</span>
+          </div>
+
+          <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-7xl xl:text-[5.25rem] uppercase leading-[0.96] tracking-tight text-obsidian max-w-5xl">
+            WELCOME TO THE <span class="text-petroleum">GROUP</span> <span class="text-vermilion">DISCUSSION</span>
+          </h1>
+
+          <p class="mt-5 sm:mt-6 font-grotesk font-semibold text-lg sm:text-2xl lg:text-[1.7rem] text-obsidian/85 max-w-3xl leading-snug">
+            “Where Voices Converge, Perspectives Collide, and Leaders Emerge.”
+          </p>
+
+          <!-- Primary Entry & Soundcheck CTAs -->
+          <div class="mt-8 sm:mt-10 flex flex-wrap items-center gap-3 sm:gap-4">
+            <button type="button" onclick="goToSlide(1)" class="px-7 py-4 rounded-full bg-vermilion hover:bg-obsidian text-white font-mono text-xs sm:text-sm font-extrabold uppercase tracking-widest transition-all flex items-center gap-3 shadow-md">
+              <span>ENTER LIVE ARENA</span>
+              <span class="text-base leading-none">→</span>
+            </button>
+
+            <button type="button" onclick="triggerBell(1)" class="px-6 py-4 rounded-full border border-obsidian bg-stoneCanvas hover:bg-petroleum hover:text-boneLight hover:border-petroleum font-mono text-xs sm:text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2">
+              <span>🔔 TEST ROOM BELL CHIME</span>
+            </button>
+
+            <button type="button" onclick="goToSlide(4)" class="px-5 py-4 rounded-full border border-hairline hover:border-obsidian bg-transparent font-mono text-xs font-bold uppercase tracking-wider text-obsidian/75 hover:text-obsidian transition-all">
+              VIEW RULES &amp; RUBRIC ↗
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Architectural Event Highlights Strip -->
+        <div class="relative z-10 pt-5 border-t border-obsidian grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-3.5 rounded-xl bg-stoneCanvas border border-obsidian/20">
+            <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-obsidian/55">EVENT CAPACITY</span>
+            <span class="font-display font-extrabold text-lg sm:text-xl text-obsidian mt-0.5 block">50 PARTICIPANTS</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-stoneCanvas border border-obsidian/20">
+            <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-obsidian/55">QUALIFIER STRUCTURE</span>
+            <span class="font-display font-extrabold text-lg sm:text-xl text-petroleum mt-0.5 block">5 PANELS × 10 SEATS</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-stoneCanvas border border-obsidian/20">
+            <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-obsidian/55">EVALUATION STANDARD</span>
+            <span class="font-display font-extrabold text-lg sm:text-xl text-obsidian mt-0.5 block">100-POINT RUBRIC</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-petroleum text-boneLight border border-obsidian">
+            <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-boneLight/65">ACTIVE ARENA ROOMS</span>
+            <span class="font-display font-extrabold text-lg sm:text-xl text-white mt-0.5 block">ROOMS 106, 109 &amp; 03</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 02 / 05 — LIVE ARENA STAGE & CHRONOGRAPH                        -->
+    <!-- ===================================================================== -->
+    <section class="arena-slide px-4 lg:px-8 py-4 lg:py-5 flex flex-col justify-between">
+      <div class="max-w-[1520px] w-full mx-auto h-full grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
+
+        <!-- LEFT 55% (7 COLS): DARK DEEP PETROLEUM TEAL TOPIC STAGE CARD -->
+        <div class="lg:col-span-7 bg-petroleum text-boneLight border border-obsidian rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col justify-between relative overflow-hidden shadow-sm">
+          <!-- Subtle Orbital Rings & Architectural Crosshairs -->
+          <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 w-96 h-96 rounded-full border border-boneLight/10"></div>
+          <div aria-hidden="true" class="pointer-events-none absolute -right-10 -top-10 w-64 h-64 rounded-full border border-vermilion/25"></div>
+          <div aria-hidden="true" class="pointer-events-none absolute -left-20 -bottom-24 w-80 h-80 rounded-full bg-vermilion/[0.06] blur-2xl"></div>
+
+          <!-- Top Row: Index + Active Panel Tag + Category Pill + Shutter Button -->
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-boneLight/15">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs font-bold tracking-widest text-vermilion">02 / 05</span>
+              <span class="text-boneLight/30">|</span>
+              <span id="stage-panel-badge" class="px-3 py-1 rounded-full bg-boneLight text-obsidian font-mono text-xs font-extrabold uppercase tracking-wider">
+                WAVE 01 • PANEL GD-1
+              </span>
+              <span id="stage-category-pill" class="px-3 py-1 rounded-full border border-boneLight/30 bg-petroleumCard text-boneLight font-mono text-[11px] font-semibold uppercase tracking-widest">
+                CAMPUS RULES
+              </span>
+            </div>
+
+            <!-- Dramatic [R] Hide / Reveal Topic Shutter Button -->
+            <button id="shutter-toggle-btn" type="button" onclick="toggleTopicShutter()" class="px-4 py-2 rounded-full bg-vermilion hover:bg-ember text-white font-mono text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm">
+              <span id="shutter-btn-icon">◉</span>
+              <span id="shutter-btn-label">HIDE TOPIC [R]</span>
+            </button>
+          </div>
+
+          <!-- Center Stage: High-Contrast Display Topic OR Classified Shutter -->
+          <div class="relative z-10 my-6 lg:my-0 flex-1 flex flex-col justify-center">
+            <div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-boneLight/60 mb-3">
+              <span class="w-6 h-[1px] bg-vermilion"></span>
+              <span id="stage-room-indicator">ROOM 106 • ACTIVE DISCUSSION PROMPT</span>
+            </div>
+
+            <!-- Visible Topic Typography -->
+            <div id="topic-visible-container" class="transition-all duration-300">
+              <h1 id="stage-topic-headline" class="font-grotesk font-bold text-2xl sm:text-4xl xl:text-[2.75rem] leading-[1.15] tracking-tight text-white">
+                “75% Mandatory Attendance in College: Necessary Discipline or Outdated Rule?”
+              </h1>
+              <p id="stage-topic-context" class="mt-4 text-xs sm:text-sm text-boneLight/75 max-w-2xl leading-relaxed">
+                First-Year Focus: Discuss academic accountability, self-paced technical skill building, and fair campus policies without needing memorized statistics.
+              </p>
+            </div>
+
+            <!-- Classified Shutter Overlay (When Hidden Before Topic Reveal) -->
+            <div id="topic-classified-shutter" class="hidden rounded-xl border border-boneLight/25 bg-petroleumDeep/90 p-6 sm:p-8 text-center backdrop-blur-sm">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-vermilion/20 border border-vermilion text-vermilion font-mono text-[11px] font-bold uppercase tracking-widest mb-3">
+                <span>● STANDBY MODE</span>
+              </div>
+              <h2 class="font-display font-extrabold text-xl sm:text-3xl uppercase tracking-tight text-white">
+                TOPIC CLASSIFIED — PRESS REVEAL [R]
+              </h2>
+              <p class="font-mono text-xs text-boneLight/65 uppercase tracking-wider mt-2">
+                SEAT ALL 10 PARTICIPANTS (SEAT 01 — 10) BEFORE UNLOCKING PROMPT
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Prev/Next Topic Pill Arrows + Moderator First-Year Tip -->
+          <div class="relative z-10 pt-4 border-t border-boneLight/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="cycleTopic(-1)" class="px-4 py-2 rounded-full border border-boneLight/35 hover:bg-boneLight hover:text-obsidian font-mono text-xs font-bold uppercase tracking-wider transition-all">
+                ← PREV TOPIC
+              </button>
+              <button type="button" onclick="cycleTopic(1)" class="px-4 py-2 rounded-full border border-boneLight/35 hover:bg-boneLight hover:text-obsidian font-mono text-xs font-bold uppercase tracking-wider transition-all">
+                NEXT TOPIC →
+              </button>
+              <button type="button" onclick="goToSlide(2)" class="px-3.5 py-2 rounded-full bg-petroleumCard hover:bg-boneLight hover:text-obsidian border border-boneLight/20 font-mono text-xs font-bold uppercase tracking-wider transition-all hidden sm:inline-flex">
+                ALL TOPICS ↗
+              </button>
+            </div>
+
+            <div class="text-[11px] font-mono text-boneLight/75 bg-petroleumDeep/70 px-3 py-1.5 rounded-lg border border-boneLight/10">
+              <span class="text-vermilion font-bold">MODERATOR TIP:</span> If silent &gt;15s, prompt: <em>“Let’s hear from someone new.”</em>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT 45% (5 COLS): WARM BONE STONE CHRONOGRAPH CONSOLE -->
+        <div id="chronograph-card" class="lg:col-span-5 bg-boneLight border border-obsidian rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative shadow-sm transition-all">
+
+          <!-- Top Phase Status Header -->
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+            <div class="flex items-center gap-2">
+              <span id="phase-pulse-dot" class="w-2.5 h-2.5 rounded-full bg-petroleum"></span>
+              <span id="phase-badge-text" class="font-mono text-xs font-extrabold uppercase tracking-widest text-obsidian">
+                READY • OPEN DISCUSSION
+              </span>
+            </div>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-mono text-[11px] font-bold uppercase tracking-wider text-obsidian/75">
+              <input id="auto-warn-toggle" type="checkbox" checked class="w-3.5 h-3.5 accent-vermilion cursor-pointer" />
+              <span>02:00 AUTO-CHIME</span>
+            </label>
+          </div>
+
+          <!-- Center Radial SVG Progress Ring + Giant Tabular Countdown -->
+          <div class="my-3 flex flex-col items-center justify-center relative">
+            <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 240 240" aria-hidden="true">
+                <!-- Background Architectural Track -->
+                <circle cx="120" cy="120" r="106" fill="none" stroke="#DCD8CE" stroke-width="10" />
+                <!-- Subtle Inner Hairline Ring -->
+                <circle cx="120" cy="120" r="92" fill="none" stroke="rgba(20,20,20,0.08)" stroke-width="1" stroke-dasharray="4 4" />
+                <!-- Active Depleting Progress Ring -->
+                <circle id="svg-progress-ring" cx="120" cy="120" r="106" fill="none" stroke="#0B252C" stroke-width="10" stroke-linecap="round" stroke-dasharray="666.02" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.35s linear, stroke 0.35s ease;" />
+              </svg>
+
+              <!-- Center Tabular Digits -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="ring-sub-label" class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-obsidian/55 mb-1">
+                  REMAINING
+                </span>
+                <div id="main-clock-digits" class="tabular-digits font-mono font-extrabold text-5xl sm:text-6xl text-obsidian leading-none select-none">
+                  13:00
+                </div>
+                <span id="allocated-clock-label" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-obsidian/60 mt-2">
+                  OF 13:00 ALLOCATED
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Duration Presets Grid + Custom Minutes Input -->
+          <div class="space-y-2.5 pt-3 border-t border-hairline">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-obsidian/60">
+                STAGE DURATION PRESETS
+              </span>
+              <!-- Custom Minutes Inline Setter -->
+              <div class="flex items-center border border-obsidian rounded-full bg-stoneCanvas overflow-hidden">
+                <input id="custom-min-input" type="number" min="1" max="90" placeholder="MIN" aria-label="Custom Minutes" class="w-12 px-2 py-0.5 bg-transparent font-mono text-[11px] font-bold text-center focus:outline-none" />
+                <button type="button" onclick="setCustomTimer()" class="px-2.5 py-0.5 bg-obsidian text-boneLight hover:bg-vermilion font-mono text-[10px] font-bold uppercase tracking-wider transition-colors">
+                  + SET
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5" id="duration-presets-grid">
+              <button type="button" data-mins="2" data-stage="SILENT PREP" onclick="selectTimerPreset(this)" class="preset-pill py-2 px-2 rounded-lg border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase transition-all">
+                2 MIN <span class="block text-[9px] opacity-70 font-normal">PREP / CLOSE</span>
+              </button>
+              <button type="button" data-mins="5" data-stage="FINALE PREP" onclick="selectTimerPreset(this)" class="preset-pill py-2 px-2 rounded-lg border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase transition-all">
+                5 MIN <span class="block text-[9px] opacity-70 font-normal">FINALE STAGE</span>
+              </button>
+              <button type="button" data-mins="10" data-stage="OPEN DISCUSSION" onclick="selectTimerPreset(this)" class="preset-pill py-2 px-2 rounded-lg border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase transition-all">
+                10 MIN <span class="block text-[9px] opacity-70 font-normal">EXPRESS GD</span>
+              </button>
+              <button type="button" data-mins="13" data-stage="OPEN DISCUSSION" onclick="selectTimerPreset(this)" class="preset-pill py-2 px-2 rounded-lg border border-obsidian bg-obsidian text-boneLight font-mono text-xs font-bold uppercase transition-all">
+                13 MIN <span class="block text-[9px] opacity-75 font-normal">ROUND 1 GD</span>
+              </button>
+              <button type="button" data-mins="15" data-stage="GRAND FINALE" onclick="selectTimerPreset(this)" class="preset-pill py-2 px-2 rounded-lg border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase transition-all">
+                15 MIN <span class="block text-[9px] opacity-70 font-normal">GRAND FINALE</span>
+              </button>
+              <button type="button" data-mins="20" data-stage="EXTENDED PANEL" onclick="selectTimerPreset(this)" class="preset-pill py-2 px-2 rounded-lg border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase transition-all">
+                20 MIN <span class="block text-[9px] opacity-70 font-normal">BACKUP WAVE</span>
+              </button>
+            </div>
+
+            <!-- Primary Transport Controls -->
+            <div class="grid grid-cols-12 gap-2 pt-1">
+              <button id="transport-start-btn" type="button" onclick="toggleChronograph()" class="col-span-6 py-3 px-3 rounded-full bg-vermilion hover:bg-obsidian text-white font-mono text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                <span id="transport-icon">▶</span>
+                <span id="transport-label">START [SPACE]</span>
+              </button>
+
+              <button type="button" onclick="resetChronograph()" class="col-span-2 py-3 px-2 rounded-full border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase transition-all" title="Reset Timer">
+                ↺
+              </button>
+
+              <button type="button" onclick="triggerBell(1)" class="col-span-2 py-3 px-2 rounded-full border border-obsidian bg-stoneCanvas hover:bg-vermilion hover:text-white hover:border-vermilion font-mono text-xs font-bold uppercase transition-all" title="Single Bell [B]">
+                1×🔔
+              </button>
+
+              <button type="button" onclick="triggerBell(2)" class="col-span-2 py-3 px-2 rounded-full border border-obsidian bg-obsidian text-boneLight hover:bg-crimsonAlert hover:border-crimsonAlert font-mono text-xs font-bold uppercase transition-all" title="Double Final Bell">
+                2×🔔
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 03 / 05 — CURATED FIRST-YEAR TOPIC BANK (EDITORIAL CARDS)       -->
+    <!-- ===================================================================== -->
+    <section class="arena-slide px-4 lg:px-8 py-4 lg:py-6 flex flex-col">
+      <div class="max-w-[1520px] w-full mx-auto h-full flex flex-col justify-between">
+
+        <!-- Editorial Header + Category Filter Pills -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-obsidian">
+          <div>
+            <div class="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-vermilion mb-1">
+              <span>03 / 05</span>
+              <span>—</span>
+              <span>CURATED FIRST-YEAR ENGINEERING REPOSITORY</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl uppercase tracking-tight leading-none">
+              SELECT PANEL <span class="text-petroleum">TOPIC BANK</span>
+            </h2>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5" id="topic-category-filters">
+            <button type="button" data-filter="ALL" onclick="setTopicFilter(this)" class="filter-pill px-3.5 py-1.5 rounded-full bg-obsidian text-boneLight font-mono text-xs font-bold uppercase tracking-wider transition-all">
+              ALL (<span id="count-all">11</span>)
+            </button>
+            <button type="button" data-filter="ROUND 1" onclick="setTopicFilter(this)" class="filter-pill px-3.5 py-1.5 rounded-full border border-obsidian bg-boneLight text-obsidian hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase tracking-wider transition-all">
+              ROUND 1 (GD-1 TO GD-5)
+            </button>
+            <button type="button" data-filter="GRAND FINALE" onclick="setTopicFilter(this)" class="filter-pill px-3.5 py-1.5 rounded-full border border-obsidian bg-boneLight text-obsidian hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase tracking-wider transition-all">
+              GRAND FINALE
+            </button>
+            <button type="button" data-filter="BACKUP POOL" onclick="setTopicFilter(this)" class="filter-pill px-3.5 py-1.5 rounded-full border border-obsidian bg-boneLight text-obsidian hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase tracking-wider transition-all">
+              BACKUP POOL
+            </button>
+            <button type="button" data-filter="CUSTOM" onclick="setTopicFilter(this)" class="filter-pill px-3.5 py-1.5 rounded-full border border-obsidian bg-boneLight text-obsidian hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase tracking-wider transition-all">
+              CUSTOM
+            </button>
+          </div>
+        </div>
+
+        <!-- Editorial Topic Cards Grid (Scrollable vertically inside slide if many items) -->
+        <div id="topic-bank-grid" class="my-4 flex-1 overflow-y-auto custom-scroll pr-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 content-start">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Bottom Action Strip -->
+        <div class="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <span class="text-obsidian/70 uppercase">CLICK “LOAD TO ARENA STAGE →” ON ANY CARD TO PROJECT IT &amp; GLIDE TO SLIDE 02</span>
+          <button type="button" onclick="goToSlide(3)" class="px-4 py-1.5 rounded-full bg-vermilion text-white hover:bg-obsidian font-bold uppercase tracking-wider transition-colors">
+            + ADD NEW CUSTOM TOPIC →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 04 / 05 — ADD CUSTOM TOPIC & MULTI-LAPTOP SYNC HUB              -->
+    <!-- ===================================================================== -->
+    <section class="arena-slide px-4 lg:px-8 py-4 lg:py-6 flex flex-col">
+      <div class="max-w-[1520px] w-full mx-auto h-full flex flex-col justify-between">
+
+        <!-- Section Title -->
+        <div class="pb-4 border-b border-obsidian flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-vermilion mb-1">
+              <span>04 / 05</span>
+              <span>—</span>
+              <span>LIVE PROMPT AUTHORING &amp; CROSS-ROOM SYNCHRONIZATION</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl uppercase tracking-tight leading-none">
+              ADD TOPIC &amp; <span class="text-petroleum">MULTI-LAPTOP SYNC</span>
+            </h2>
+          </div>
+          <span class="font-mono text-xs uppercase tracking-wider text-obsidian/65">
+            ROOMS 106 • 109 • 03 OFFLINE-FIRST SYNC
+          </span>
+        </div>
+
+        <!-- Two-Column Workspace -->
+        <div class="my-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch overflow-y-auto custom-scroll">
+
+          <!-- Left Column (6 Cols): Add Custom Topic Form -->
+          <div class="lg:col-span-6 bg-boneLight border border-obsidian rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full bg-obsidian text-boneLight font-mono text-[11px] font-bold uppercase tracking-widest">
+                  ON-THE-SPOT PROMPT CREATOR
+                </span>
+                <span class="font-mono text-xs text-obsidian/55">AUTO-SAVES TO BROWSER</span>
+              </div>
+
+              <form onsubmit="submitCustomTopic(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="new-panel-slot" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1">
+                      PANEL SLOT TAG
+                    </label>
+                    <input id="new-panel-slot" type="text" placeholder="e.g., PANEL GD-6 / TIE-BREAKER" class="w-full px-3.5 py-2.5 rounded-xl bg-stoneCanvas border border-obsidian font-mono text-xs font-bold uppercase focus:outline-none focus:bg-white" />
+                  </div>
+
+                  <div>
+                    <label for="new-topic-category" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1">
+                      CATEGORY GROUP
+                    </label>
+                    <select id="new-topic-category" class="w-full px-3.5 py-2.5 rounded-xl bg-stoneCanvas border border-obsidian font-mono text-xs font-bold uppercase focus:outline-none focus:bg-white">
+                      <option value="CUSTOM">CUSTOM SPOT TOPIC</option>
+                      <option value="ROUND 1">ROUND 1 QUALIFIER</option>
+                      <option value="GRAND FINALE">GRAND FINALE</option>
+                      <option value="BACKUP POOL">BACKUP POOL</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="new-topic-statement" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1">
+                    DISCUSSION TOPIC STATEMENT / QUESTION *
+                  </label>
+                  <textarea id="new-topic-statement" rows="3" required placeholder="e.g., Should First-Year Engineering Students Prioritize Hackathons Over Semester GPA?" class="w-full px-3.5 py-2.5 rounded-xl bg-stoneCanvas border border-obsidian font-sans text-sm focus:outline-none focus:bg-white"></textarea>
+                </div>
+
+                <div>
+                  <label for="new-topic-note" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1">
+                    MODERATOR CONTEXT / FIRST-YEAR PROMPT NOTE
+                  </label>
+                  <input id="new-topic-note" type="text" placeholder="Optional 1-line framing hint for first-year speakers..." class="w-full px-3.5 py-2.5 rounded-xl bg-stoneCanvas border border-obsidian font-sans text-xs focus:outline-none focus:bg-white" />
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                  <label class="inline-flex items-center gap-2 cursor-pointer select-none font-mono text-xs font-bold uppercase">
+                    <input id="new-topic-auto-stage" type="checkbox" checked class="w-4 h-4 accent-vermilion" />
+                    <span>PROJECT ON SLIDE 02 IMMEDIATELY</span>
+                  </label>
+
+                  <button type="submit" class="px-6 py-3 rounded-full bg-vermilion hover:bg-obsidian text-white font-mono text-xs font-extrabold uppercase tracking-wider transition-all shadow-sm">
+                    SAVE &amp; ADD TOPIC →
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right Column (6 Cols): Multi-Laptop Sync Hub (Deep Petroleum Teal Card) -->
+          <div class="lg:col-span-6 bg-petroleum text-boneLight border border-obsidian rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+            <div aria-hidden="true" class="pointer-events-none absolute -right-16 -bottom-16 w-64 h-64 rounded-full border border-boneLight/10"></div>
+
+            <div class="relative z-10 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-vermilion text-white font-mono text-[11px] font-bold uppercase tracking-widest">
+                  MULTI-LAPTOP SYNC HUB
+                </span>
+                <span class="font-mono text-xs text-boneLight/60">ZERO BACKEND NEEDED</span>
+              </div>
+
+              <h3 class="font-grotesk font-bold text-2xl text-white">
+                Sync Custom Topics Across Rooms 106, 109 &amp; Room 3
+              </h3>
+              <p class="text-xs sm:text-sm text-boneLight/75 leading-relaxed">
+                Added custom topics on the main desk laptop? Click <strong>“Copy Shareable Sync Link”</strong> below. All custom topics are encoded directly into the URL hash (<code class="text-vermilion font-mono">#topics=...</code>) so opening that link on any classroom laptop loads the exact same topic bank instantly.
+              </p>
+
+              <!-- Primary Sync URL Button -->
+              <button type="button" onclick="copySyncUrl()" class="w-full py-3.5 px-5 rounded-full bg-boneLight text-obsidian hover:bg-vermilion hover:text-white font-mono text-xs font-extrabold uppercase tracking-widest transition-all flex items-center justify-center gap-2">
+                <span>🔗 COPY SHAREABLE SYNC LINK (#TOPICS=...)</span>
+              </button>
+
+              <!-- Secondary JSON Export / Import / Reset -->
+              <div class="grid grid-cols-3 gap-2 pt-2">
+                <button type="button" onclick="exportTopicsJson()" class="py-2.5 px-3 rounded-xl border border-boneLight/30 hover:bg-boneLight hover:text-obsidian font-mono text-[11px] font-bold uppercase tracking-wider transition-all">
+                  EXPORT JSON
+                </button>
+                <button type="button" onclick="toggleJsonImportBox()" class="py-2.5 px-3 rounded-xl border border-boneLight/30 hover:bg-boneLight hover:text-obsidian font-mono text-[11px] font-bold uppercase tracking-wider transition-all">
+                  IMPORT JSON
+                </button>
+                <button type="button" onclick="resetToDefaultTopics()" class="py-2.5 px-3 rounded-xl border border-vermilion/60 text-vermilion hover:bg-vermilion hover:text-white font-mono text-[11px] font-bold uppercase tracking-wider transition-all">
+                  RESET DEFAULTS
+                </button>
+              </div>
+
+              <!-- Collapsible JSON Import Drawer -->
+              <div id="json-import-box" class="hidden pt-2 space-y-2">
+                <textarea id="json-import-textarea" rows="3" placeholder="Paste exported JSON topic list here..." class="w-full p-3 rounded-xl bg-petroleumDeep border border-boneLight/30 text-boneLight font-mono text-xs focus:outline-none"></textarea>
+                <div class="flex gap-2">
+                  <button type="button" onclick="applyJsonImport()" class="flex-1 py-2 rounded-full bg-vermilion text-white font-mono text-xs font-bold uppercase tracking-wider">
+                    LOAD IMPORTED TOPICS
+                  </button>
+                  <button type="button" onclick="toggleJsonImportBox()" class="px-4 py-2 rounded-full border border-boneLight/30 font-mono text-xs uppercase">
+                    CANCEL
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="relative z-10 pt-4 border-t border-boneLight/15 flex items-center justify-between font-mono text-[11px] text-boneLight/65">
+              <span>GITHUB PAGES COMPATIBLE</span>
+              <span id="sync-status-count">11 ACTIVE PROMPTS READY</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 05 / 05 — OFFICIAL FORMAT, BELL CUES & 100-POINT RUBRIC         -->
+    <!-- ===================================================================== -->
+    <section class="arena-slide px-4 lg:px-8 py-4 lg:py-6 flex flex-col">
+      <div class="max-w-[1520px] w-full mx-auto h-full flex flex-col justify-between">
+
+        <!-- Section Header -->
+        <div class="pb-4 border-b border-obsidian flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-vermilion mb-1">
+              <span>05 / 05</span>
+              <span>—</span>
+              <span>INNOVERSE 3.0 GOVERNANCE &amp; ADJUDICATION</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl uppercase tracking-tight leading-none">
+              OFFICIAL FORMAT, <span class="text-petroleum">BELL CUES &amp; RUBRIC</span>
+            </h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-obsidian text-boneLight font-mono text-xs font-bold uppercase tracking-widest">
+            50 PARTICIPANTS • 3 ROOMS • 90 MIN WINDOW
+          </span>
+        </div>
+
+        <!-- 3-Column Swiss Architectural Grid -->
+        <div class="my-4 flex-1 grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch overflow-y-auto custom-scroll">
+
+          <!-- COLUMN 1: ROUND 1 & GRAND FINALE TIMELINE -->
+          <div class="bg-boneLight border border-obsidian rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-hairline">
+                <span class="font-mono text-xs font-extrabold uppercase tracking-widest text-vermilion">01 // SESSION CYCLES</span>
+                <span class="font-mono text-[11px] font-bold uppercase text-obsidian/60">10 SEATS / PANEL</span>
+              </div>
+
+              <div class="space-y-4">
+                <div class="p-4 rounded-xl bg-stoneCanvas border border-obsidian">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <h3 class="font-grotesk font-bold text-base uppercase">ROUND 1 QUALIFIERS (GD-1 TO 5)</h3>
+                    <span class="px-2 py-0.5 rounded bg-obsidian text-boneLight font-mono text-[10px] font-bold">20 MIN CYCLE</span>
+                  </div>
+                  <ul class="space-y-1.5 text-xs font-mono text-obsidian/85">
+                    <li>• <strong>02 MIN:</strong> Topic Reveal &amp; Silent Prep</li>
+                    <li>• <strong>13 MIN:</strong> Open Peer Discussion (30–40s turns)</li>
+                    <li>• <strong>02 MIN:</strong> Closing Synthesis (12s / Seat 1–10)</li>
+                    <li>• <strong>03 MIN:</strong> QR Score Lock &amp; Batch Switch</li>
+                  </ul>
+                </div>
+
+                <div class="p-4 rounded-xl bg-petroleum text-boneLight border border-obsidian">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <h3 class="font-grotesk font-bold text-base uppercase text-white">GRAND FINALE (ROOM 106)</h3>
+                    <span class="px-2 py-0.5 rounded bg-vermilion text-white font-mono text-[10px] font-bold">5 FINALISTS</span>
+                  </div>
+                  <ul class="space-y-1.5 text-xs font-mono text-boneLight/85">
+                    <li>• <strong>03 MIN:</strong> Unseen Finale Prompt Prep</li>
+                    <li>• <strong>15 MIN:</strong> Championship Open Discussion</li>
+                    <li>• <strong>04 MIN:</strong> Final Concluding Pitch (45s each)</li>
+                    <li>• <strong>PANEL:</strong> Combined 6-Judge Evaluation</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-hairline font-mono text-[11px] text-obsidian/70">
+              <strong>TIME-CRUNCH BACKUP:</strong> 3 Panels × 20 Students (60 Cap) → Top 2/Panel advance.
+            </div>
+          </div>
+
+          <!-- COLUMN 2: AUTOMATED BELL SCHEDULE & FLOOR RULES -->
+          <div class="bg-boneLight border border-obsidian rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-hairline">
+                <span class="font-mono text-xs font-extrabold uppercase tracking-widest text-vermilion">02 // BELL &amp; CONDUCT</span>
+                <span class="font-mono text-[11px] font-bold uppercase text-obsidian/60">SYNTHESIZED AUDIO</span>
+              </div>
+
+              <div class="space-y-3">
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-stoneCanvas border border-hairline">
+                  <span class="px-2.5 py-1 rounded-lg bg-petroleum text-boneLight font-mono text-xs font-extrabold shrink-0">START</span>
+                  <div>
+                    <h4 class="font-grotesk font-bold text-sm uppercase">OPENING CHIME (1× BELL)</h4>
+                    <p class="text-xs text-obsidian/75 mt-0.5">Rings automatically when timer starts. Any participant may initiate the floor.</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-stoneCanvas border border-ember">
+                  <span class="px-2.5 py-1 rounded-lg bg-ember text-white font-mono text-xs font-extrabold shrink-0">02:00</span>
+                  <div>
+                    <h4 class="font-grotesk font-bold text-sm uppercase">WARNING CHIME (1× BELL)</h4>
+                    <p class="text-xs text-obsidian/75 mt-0.5">Rings automatically at 02:00 remaining; ring shifts to Ember Orange.</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-stoneCanvas border border-crimsonAlert">
+                  <span class="px-2.5 py-1 rounded-lg bg-crimsonAlert text-white font-mono text-xs font-extrabold shrink-0">00:00</span>
+                  <div>
+                    <h4 class="font-grotesk font-bold text-sm uppercase">FINAL DOUBLE CHIME (2× BELL)</h4>
+                    <p class="text-xs text-obsidian/75 mt-0.5">Open debate stops immediately. Proceed to Seat 1–10 closing summaries (no new points).</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 p-3 rounded-xl border border-obsidian/20 bg-stoneCanvas/60 text-xs space-y-1">
+                <p><strong>Closed-Book Policy:</strong> Phones &amp; smartwatches prohibited once topic reveals.</p>
+                <p><strong>Anti-Fish-Market Rule:</strong> Reference peers by seat number; interrupting mid-sentence deducts points.</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-hairline font-mono text-[11px] text-obsidian/70">
+              <strong>SHORTCUTS:</strong> [SPACE] Start/Pause • [B] 1× Bell • [R] Reveal/Hide
+            </div>
+          </div>
+
+          <!-- COLUMN 3: 100-POINT JUDGING RUBRIC -->
+          <div class="bg-boneLight border border-obsidian rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-hairline">
+                <span class="font-mono text-xs font-extrabold uppercase tracking-widest text-vermilion">03 // 100-PT RUBRIC</span>
+                <span class="font-mono text-[11px] font-bold uppercase text-obsidian/60">2 JUDGES / ROOM</span>
+              </div>
+
+              <div class="space-y-3">
+                <div class="p-3.5 rounded-xl bg-stoneCanvas border border-obsidian">
+                  <div class="flex justify-between items-center font-mono text-xs font-extrabold">
+                    <span>01. CONTENT &amp; ANALYTICAL DEPTH</span>
+                    <span class="px-2 py-0.5 rounded bg-obsidian text-boneLight">30 PTS</span>
+                  </div>
+                  <p class="text-xs text-obsidian/75 mt-1">Logical clarity, relatable campus/real-world examples, and zero repetitive filler.</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-stoneCanvas border border-obsidian">
+                  <div class="flex justify-between items-center font-mono text-xs font-extrabold">
+                    <span>02. COMMUNICATION &amp; CLARITY</span>
+                    <span class="px-2 py-0.5 rounded bg-obsidian text-boneLight">25 PTS</span>
+                  </div>
+                  <p class="text-xs text-obsidian/75 mt-1">Crisp 30–40s articulation, audible vocal confidence, and peer-focused eye contact.</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-stoneCanvas border border-vermilion">
+                  <div class="flex justify-between items-center font-mono text-xs font-extrabold">
+                    <span>03. GROUP DYNAMICS &amp; TEAMWORK</span>
+                    <span class="px-2 py-0.5 rounded bg-vermilion text-white">25 PTS • TIE-BREAK</span>
+                  </div>
+                  <p class="text-xs text-obsidian/75 mt-1">Active listening, building on peers’ points, inviting quiet speakers, and consensus building.</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-stoneCanvas border border-obsidian">
+                  <div class="flex justify-between items-center font-mono text-xs font-extrabold">
+                    <span>04. INITIATION &amp; CONCLUSION</span>
+                    <span class="px-2 py-0.5 rounded bg-obsidian text-boneLight">20 PTS</span>
+                  </div>
+                  <p class="text-xs text-obsidian/75 mt-1">Constructive opening framing and balanced 12-second closing summary with no new arguments.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-hairline font-mono text-[11px] text-obsidian/70">
+              <strong>ADVANCEMENT:</strong> Top 1 scorer per Round 1 panel advances to Grand Finale.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- FIXED BOTTOM HORIZONTAL SCRUB BAR (HEIGHT: 44PX)                        -->
+  <!-- ======================================================================= -->
+  <footer class="fixed bottom-0 left-0 right-0 h-11 z-40 bg-boneLight/95 backdrop-blur-md border-t border-obsidian px-4 lg:px-8 flex items-center justify-between gap-4">
+
+    <!-- Left: Slide Index & Interactive Progress Scrub Bar -->
+    <div class="flex items-center gap-3 flex-1 max-w-md">
+      <span id="footer-slide-index" class="font-mono text-xs font-extrabold tracking-widest text-obsidian shrink-0">
+        01 / 05
+      </span>
+
+      <div class="flex-1 grid grid-cols-5 gap-1.5 h-2" role="tablist" aria-label="Slide Progress Scrub">
+        <button type="button" onclick="goToSlide(0)" aria-label="Slide 1 Welcome" class="scrub-segment h-full rounded-full bg-vermilion transition-all"></button>
+        <button type="button" onclick="goToSlide(1)" aria-label="Slide 2 Arena" class="scrub-segment h-full rounded-full bg-obsidian/20 hover:bg-obsidian/40 transition-all"></button>
+        <button type="button" onclick="goToSlide(2)" aria-label="Slide 3 Topic Bank" class="scrub-segment h-full rounded-full bg-obsidian/20 hover:bg-obsidian/40 transition-all"></button>
+        <button type="button" onclick="goToSlide(3)" aria-label="Slide 4 Add and Sync" class="scrub-segment h-full rounded-full bg-obsidian/20 hover:bg-obsidian/40 transition-all"></button>
+        <button type="button" onclick="goToSlide(4)" aria-label="Slide 5 Rules" class="scrub-segment h-full rounded-full bg-obsidian/20 hover:bg-obsidian/40 transition-all"></button>
+      </div>
+    </div>
+
+    <!-- Center: Trackpad / Wheel / Arrow Navigation Hint -->
+    <div class="hidden md:flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-obsidian/65">
+      <span class="w-1.5 h-1.5 rounded-full bg-vermilion"></span>
+      <span>SCROLL WHEEL, TRACKPAD SWIPE OR ← → KEYS TO GLIDE</span>
+    </div>
+
+    <!-- Right: Prev / Next Slide Pill Buttons -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-prev-slide" type="button" onclick="stepSlide(-1)" class="px-3 py-1 rounded-full border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight disabled:opacity-35 disabled:pointer-events-none font-mono text-[11px] font-bold uppercase tracking-wider transition-all">
+        ← PREV SLIDE
+      </button>
+      <button id="btn-next-slide" type="button" onclick="stepSlide(1)" class="px-3 py-1 rounded-full bg-obsidian text-boneLight hover:bg-vermilion disabled:opacity-35 disabled:pointer-events-none font-mono text-[11px] font-bold uppercase tracking-wider transition-all">
+        NEXT SLIDE →
+      </button>
+    </div>
+
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT HORIZONTAL CAMERA, CHRONOGRAPH & SYNC ENGINE                 -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. DEFAULT FIRST-YEAR FRIENDLY INNOVERSE 3.0 TOPIC REPOSITORY (11 TOPICS)
+    // =========================================================================
+    const DEFAULT_TOPICS = [
+      {
+        id: 'gd-1',
+        panel: 'WAVE 01 • PANEL GD-1',
+        category: 'ROUND 1',
+        tag: 'CAMPUS RULES',
+        prompt: '75% Mandatory Attendance in College: Necessary Discipline or Outdated Rule?',
+        context: 'First-Year Focus: Discuss academic accountability, self-paced technical skill building, and fair campus policies.'
+      },
+      {
+        id: 'gd-2',
+        panel: 'WAVE 01 • PANEL GD-2',
+        category: 'ROUND 1',
+        tag: 'ACADEMICS VS SKILLS',
+        prompt: 'Marks/CGPA vs. Practical Skills & Clubs: What Matters More in College?',
+        context: 'First-Year Focus: Compare semester grades against hackathons, coding clubs, and real-world engineering portfolios.'
+      },
+      {
+        id: 'gd-3',
+        panel: 'WAVE 01 • PANEL GD-3',
+        category: 'ROUND 1',
+        tag: 'EVERYDAY AI',
+        prompt: 'Using AI Tools (like ChatGPT) for College Assignments: Smart Help or Shortcut?',
+        context: 'First-Year Focus: Explore responsible AI productivity versus losing core problem-solving fundamentals.'
+      },
+      {
+        id: 'gd-4',
+        panel: 'WAVE 02 • PANEL GD-4',
+        category: 'ROUND 1',
+        tag: 'STUDENT LIFESTYLE',
+        prompt: 'Hostel/PG Life vs. Living at Home: Which Teaches Better Life Skills?',
+        context: 'First-Year Focus: Weigh independence, budgeting, and peer bonding against home comfort and family support.'
+      },
+      {
+        id: 'gd-5',
+        panel: 'WAVE 02 • PANEL GD-5',
+        category: 'ROUND 1',
+        tag: 'DIGITAL HABITS',
+        prompt: 'Are Reels and Short Videos Ruining Our Attention Span and Focus?',
+        context: 'First-Year Focus: Discuss daily screen habits, deep study focus, and the creator economy.'
+      },
+      {
+        id: 'finale-1',
+        panel: 'GRAND FINALE • PRIMARY',
+        category: 'GRAND FINALE',
+        tag: 'CAREER ETHOS',
+        prompt: 'Work-Life Balance vs. Hustle Culture: How Should Young Engineers Approach Careers?',
+        context: 'Championship Prompt: Debate sustainable growth, mental wellbeing, and early-career ambition.'
+      },
+      {
+        id: 'finale-2',
+        panel: 'GRAND FINALE • BACKUP',
+        category: 'GRAND FINALE',
+        tag: 'CAREER PATHS',
+        prompt: 'Startup Risk vs. Stable Corporate Job: What Should a Fresh Graduate Choose?',
+        context: 'Championship Prompt: Compare fast-paced learning in early startups with structured corporate mentorship.'
+      },
+      {
+        id: 'backup-1',
+        panel: 'BACKUP POOL • 01',
+        category: 'BACKUP POOL',
+        tag: 'EDUCATION',
+        prompt: 'Online Classes vs. Offline Classroom Learning: Which Works Better for Engineers?',
+        context: 'Backup Prompt: Discuss peer interaction, lab access, and flexible digital learning.'
+      },
+      {
+        id: 'backup-2',
+        panel: 'BACKUP POOL • 02',
+        category: 'BACKUP POOL',
+        tag: 'CLASSROOM TECH',
+        prompt: 'Smartphones in Classrooms: Helpful Learning Tool or Constant Distraction?',
+        context: 'Backup Prompt: Debate instant note-taking and reference lookup versus notification distraction.'
+      },
+      {
+        id: 'backup-3',
+        panel: 'BACKUP POOL • 03',
+        category: 'BACKUP POOL',
+        tag: 'TEAMWORK',
+        prompt: 'Group Projects in College: Great Teamwork Experience or Unfair Workload?',
+        context: 'Backup Prompt: Discuss accountability, leadership, and grading fairness in student teams.'
+      },
+      {
+        id: 'backup-4',
+        panel: 'BACKUP POOL • 04',
+        category: 'BACKUP POOL',
+        tag: 'CAMPUS CULTURE',
+        prompt: 'Is College Fest Volunteering Worth the Time Spent Away from Studies?',
+        context: 'Backup Prompt: Explore leadership, event management skills, and academic time balance.'
+      }
+    ];
+
+    const LOCAL_STORAGE_KEY = 'innoverse3_horizontal_gd_topics_v1';
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let currentSlide = 0;
+    const TOTAL_SLIDES = 5;
+    let wheelLock = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    let topics = [];
+    let activeTopicIndex = 0;
+    let activeCategoryFilter = 'ALL';
+    let isTopicHidden = true; // Starts hidden so welcoming participants never spoils the prompt
+    let activeRoomName = 'ROOM 106';
+
+    // Chronograph State
+    let totalDurationSec = 13 * 60;
+    let remainingSec = totalDurationSec;
+    let timerInterval = null;
+    let isRunning = false;
+    let warningChimeFired = false;
+    let currentStageTitle = 'OPEN DISCUSSION';
+
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 106; // ~666.02
+
+    // =========================================================================
+    // 3. HORIZONTAL SLIDE NAVIGATION ENGINE (WHEEL, TRACKPAD, ARROWS, TABS)
+    // =========================================================================
+    function goToSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= TOTAL_SLIDES) index = TOTAL_SLIDES - 1;
+      currentSlide = index;
+
+      const track = document.getElementById('horizontal-track');
+      track.style.transform = `translate3d(-${currentSlide * 100}vw, 0, 0)`;
+
+      // Update Top Navigation Tabs & Sliding Underline
+      const navBtns = document.querySelectorAll('.slide-nav-btn');
+      navBtns.forEach((btn, idx) => {
+        if (idx === currentSlide) {
+          btn.classList.remove('text-obsidian/55');
+          btn.classList.add('text-obsidian');
+          const underline = document.getElementById('nav-sliding-underline');
+          if (underline) {
+            underline.style.width = `${btn.offsetWidth}px`;
+            underline.style.transform = `translateX(${btn.offsetLeft}px)`;
+          }
+        } else {
+          btn.classList.remove('text-obsidian');
+          btn.classList.add('text-obsidian/55');
+        }
+      });
+
+      // Update Bottom Scrub Bar & Slide Index
+      document.getElementById('footer-slide-index').textContent = `0${currentSlide + 1} / 0${TOTAL_SLIDES}`;
+      document.querySelectorAll('.scrub-segment').forEach((seg, idx) => {
+        if (idx === currentSlide) {
+          seg.className = 'scrub-segment h-full rounded-full bg-vermilion transition-all';
+        } else if (idx < currentSlide) {
+          seg.className = 'scrub-segment h-full rounded-full bg-obsidian transition-all';
+        } else {
+          seg.className = 'scrub-segment h-full rounded-full bg-obsidian/20 hover:bg-obsidian/40 transition-all';
+        }
+      });
+
+      // Enable/Disable Prev/Next Slide Buttons
+      document.getElementById('btn-prev-slide').disabled = currentSlide === 0;
+      document.getElementById('btn-next-slide').disabled = currentSlide === TOTAL_SLIDES - 1;
+    }
+
+    function stepSlide(delta) {
+      goToSlide(currentSlide + delta);
+    }
+
+    // Smooth Mouse Wheel & Trackpad Horizontal Glide (with internal scroll protection)
+    window.addEventListener('wheel', (e) => {
+      if (window.innerWidth < 1024) return; // Allow natural vertical scroll on small mobile viewports
+
+      // Check if cursor is inside a scrollable container that still has room to scroll
+      const scrollable = e.target.closest('.custom-scroll');
+      if (scrollable && scrollable.scrollHeight > scrollable.clientHeight + 4) {
+        const atTop = scrollable.scrollTop <= 0 && e.deltaY < 0;
+        const atBottom = scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 2 && e.deltaY > 0;
+        if (!atTop && !atBottom && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          return;
+        }
+      }
+
+      const dominantDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(dominantDelta) < 18) return;
+
+      e.preventDefault();
+      if (wheelLock) return;
+
+      wheelLock = true;
+      if (dominantDelta > 0) {
+        stepSlide(1);
+      } else {
+        stepSlide(-1);
+      }
+
+      setTimeout(() => {
+        wheelLock = false;
+      }, 650);
+    }, { passive: false });
+
+    // Touch Swipe Support for Touchscreens / Trackpads
+    window.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (dx < 0) stepSlide(1);
+        else stepSlide(-1);
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // 4. WEB AUDIO API SYNTHESIZED BRASS CHIME BELL (100% OFFLINE)
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playBrassStrike(delaySec = 0) {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delaySec;
+
+        // Harmonic bell overtones for warm brass resonance
+        const overtones = [
+          { freq: 880.0, gain: 0.42, decay: 2.1 },
+          { freq: 1760.0, gain: 0.18, decay: 1.4 },
+          { freq: 2217.46, gain: 0.11, decay: 1.0 },
+          { freq: 2637.02, gain: 0.06, decay: 0.7 }
+        ];
+
+        overtones.forEach(tone => {
+          const osc = ctx.createOscillator();
+          const gainNode = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(tone.freq, now);
+
+          gainNode.gain.setValueAtTime(0.0001, now);
+          gainNode.gain.exponentialRampToValueAtTime(tone.gain, now + 0.014);
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, now + tone.decay);
+
+          osc.connect(gainNode);
+          gainNode.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + tone.decay + 0.05);
+        });
+      } catch (err) {
+        console.warn('Web Audio chime skipped:', err);
+      }
+    }
+
+    function triggerBell(count = 1) {
+      playBrassStrike(0);
+      if (count >= 2) {
+        playBrassStrike(0.45);
+      }
+      showToast(count === 2 ? '🔔 DOUBLE FINAL CHIME RUNG' : '🔔 SINGLE MODERATOR CHIME RUNG');
+    }
+
+    // =========================================================================
+    // 5. CHRONOGRAPH COUNTDOWN & SVG RADIAL RING ENGINE
+    // =========================================================================
+    function formatTime(sec) {
+      const s = Math.max(0, sec);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateClockUI() {
+      const digitsEl = document.getElementById('main-clock-digits');
+      const miniEl = document.getElementById('mini-timer-readout');
+      const allocatedEl = document.getElementById('allocated-clock-label');
+      const ringEl = document.getElementById('svg-progress-ring');
+      const cardEl = document.getElementById('chronograph-card');
+      const phaseBadge = document.getElementById('phase-badge-text');
+      const pulseDot = document.getElementById('phase-pulse-dot');
+      const miniDot = document.getElementById('mini-timer-dot');
+
+      const formatted = formatTime(remainingSec);
+      digitsEl.textContent = formatted;
+      miniEl.textContent = formatted;
+      allocatedEl.textContent = `OF ${formatTime(totalDurationSec)} ALLOCATED`;
+
+      // SVG Stroke Dashoffset
+      const fraction = totalDurationSec > 0 ? remainingSec / totalDurationSec : 0;
+      const offset = RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, fraction)));
+      ringEl.style.strokeDashoffset = offset;
+
+      // Reset alert states
+      cardEl.classList.remove('timer-warning-glow', 'timer-expired-banner');
+      digitsEl.classList.remove('text-ember', 'text-white');
+
+      const autoWarn = document.getElementById('auto-warn-toggle').checked;
+
+      if (remainingSec === 0) {
+        // EXPIRED STATE (CRIMSON RED)
+        ringEl.style.stroke = '#FFFFFF';
+        cardEl.classList.add('timer-expired-banner');
+        digitsEl.classList.add('text-white');
+        phaseBadge.textContent = 'TIME EXPIRED — CLOSING SYNTHESIS';
+        phaseBadge.className = 'font-mono text-xs font-extrabold uppercase tracking-widest text-white';
+        pulseDot.className = 'w-2.5 h-2.5 rounded-full bg-white animate-ping';
+        miniDot.className = 'w-2 h-2 rounded-full bg-crimsonAlert animate-ping';
+      } else if (autoWarn && totalDurationSec > 120 && remainingSec <= 120) {
+        // WARNING STATE (EMBER ORANGE AT <= 02:00)
+        ringEl.style.stroke = '#EA580C';
+        cardEl.classList.add('timer-warning-glow');
+        digitsEl.classList.add('text-ember');
+        phaseBadge.textContent = 'WARNING: 02:00 LEFT — WRAP UP';
+        phaseBadge.className = 'font-mono text-xs font-extrabold uppercase tracking-widest text-ember';
+        pulseDot.className = 'w-2.5 h-2.5 rounded-full bg-ember animate-ping';
+        miniDot.className = 'w-2 h-2 rounded-full bg-ember animate-ping';
+      } else {
+        // NORMAL STATE (DEEP PETROLEUM TEAL)
+        ringEl.style.stroke = '#0B252C';
+        phaseBadge.className = 'font-mono text-xs font-extrabold uppercase tracking-widest text-obsidian';
+        if (isRunning) {
+          phaseBadge.textContent = `LIVE • ${currentStageTitle}`;
+          pulseDot.className = 'w-2.5 h-2.5 rounded-full bg-vermilion animate-pulse';
+          miniDot.className = 'w-2 h-2 rounded-full bg-vermilion animate-pulse';
+        } else {
+          phaseBadge.textContent = remainingSec === totalDurationSec ? `READY • ${currentStageTitle}` : `PAUSED • ${currentStageTitle}`;
+          pulseDot.className = 'w-2.5 h-2.5 rounded-full bg-petroleum';
+          miniDot.className = 'w-2 h-2 rounded-full bg-boneLight/50';
+        }
+      }
+    }
+
+    function toggleChronograph() {
+      if (isRunning) {
+        pauseChronograph();
+      } else {
+        startChronograph();
+      }
+    }
+
+    function startChronograph() {
+      if (remainingSec <= 0) {
+        remainingSec = totalDurationSec;
+        warningChimeFired = false;
+      }
+
+      // Opening chime when launching from start
+      if (remainingSec === totalDurationSec) {
+        playBrassStrike(0);
+      }
+
+      isRunning = true;
+      updateTransportButton();
+      updateClockUI();
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (remainingSec > 0) {
+          remainingSec--;
+
+          const autoWarn = document.getElementById('auto-warn-toggle').checked;
+          if (autoWarn && totalDurationSec > 120 && remainingSec === 120 && !warningChimeFired) {
+            warningChimeFired = true;
+            playBrassStrike(0);
+            showToast('⚠️ 02:00 REMAINING — WARNING CHIME');
+          }
+
+          updateClockUI();
+
+          if (remainingSec === 0) {
+            clearInterval(timerInterval);
+            isRunning = false;
+            updateTransportButton();
+            playBrassStrike(0);
+            playBrassStrike(0.45);
+            showToast('🔔 TIME EXPIRED — DOUBLE FINAL CHIME');
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseChronograph() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      updateTransportButton();
+      updateClockUI();
+    }
+
+    function resetChronograph() {
+      pauseChronograph();
+      remainingSec = totalDurationSec;
+      warningChimeFired = false;
+      updateClockUI();
+      showToast(`CLOCK RESET TO ${formatTime(totalDurationSec)}`);
+    }
+
+    function updateTransportButton() {
+      const btn = document.getElementById('transport-start-btn');
+      const icon = document.getElementById('transport-icon');
+      const label = document.getElementById('transport-label');
+
+      if (isRunning) {
+        btn.className = 'col-span-6 py-3 px-3 rounded-full bg-obsidian hover:bg-vermilion text-boneLight font-mono text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-sm';
+        icon.textContent = '❚❚';
+        label.textContent = 'PAUSE [SPACE]';
+      } else {
+        btn.className = 'col-span-6 py-3 px-3 rounded-full bg-vermilion hover:bg-obsidian text-white font-mono text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-sm';
+        icon.textContent = '▶';
+        label.textContent = remainingSec < totalDurationSec && remainingSec > 0 ? 'RESUME [SPACE]' : 'START [SPACE]';
+      }
+    }
+
+    function selectTimerPreset(btn) {
+      const mins = parseInt(btn.getAttribute('data-mins'), 10);
+      const stage = btn.getAttribute('data-stage') || 'OPEN DISCUSSION';
+
+      document.querySelectorAll('.preset-pill').forEach(p => {
+        p.className = 'preset-pill py-2 px-2 rounded-lg border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase transition-all';
+      });
+      btn.className = 'preset-pill py-2 px-2 rounded-lg border border-obsidian bg-obsidian text-boneLight font-mono text-xs font-bold uppercase transition-all';
+
+      applyDurationSeconds(mins * 60, stage);
+    }
+
+    function setCustomTimer() {
+      const input = document.getElementById('custom-min-input');
+      const mins = parseInt(input.value, 10);
+      if (!mins || mins < 1 || mins > 90) {
+        showToast('ENTER VALID MINUTES (1–90)');
+        return;
+      }
+
+      document.querySelectorAll('.preset-pill').forEach(p => {
+        p.className = 'preset-pill py-2 px-2 rounded-lg border border-obsidian bg-stoneCanvas hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase transition-all';
+      });
+
+      applyDurationSeconds(mins * 60, `CUSTOM • ${mins} MIN`);
+      input.value = '';
+    }
+
+    function applyDurationSeconds(seconds, stageTitle) {
+      pauseChronograph();
+      totalDurationSec = seconds;
+      remainingSec = seconds;
+      warningChimeFired = false;
+      currentStageTitle = stageTitle;
+      updateClockUI();
+      showToast(`TIMER SET: ${formatTime(seconds)} (${stageTitle})`);
+    }
+
+    // =========================================================================
+    // 6. ROOM SELECTOR
+    // =========================================================================
+    function selectRoom(btn) {
+      activeRoomName = btn.getAttribute('data-room');
+      document.getElementById('stage-room-indicator').textContent = `${activeRoomName} • ACTIVE DISCUSSION PROMPT`;
+      const welcomeRoomEl = document.getElementById('welcome-room-readout');
+      if (welcomeRoomEl) {
+        welcomeRoomEl.textContent = `VENUE: ${activeRoomName} • STANDBY FOR PARTICIPANTS`;
+      }
+
+      document.querySelectorAll('.room-pill').forEach(pill => {
+        const isFinale = pill.getAttribute('data-room') === 'FINALE STAGE';
+        pill.className = `room-pill px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider transition-all ${
+          isFinale ? 'text-vermilion hover:bg-vermilion hover:text-white' : 'text-obsidian hover:bg-obsidian/10'
+        }`;
+      });
+
+      const isFinaleSelected = activeRoomName === 'FINALE STAGE';
+      btn.className = `room-pill px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider transition-all ${
+        isFinaleSelected ? 'bg-vermilion text-white' : 'bg-obsidian text-boneLight'
+      }`;
+
+      // Smart room-to-topic pairing
+      if (activeRoomName === 'ROOM 106') loadTopicById('gd-1');
+      else if (activeRoomName === 'ROOM 109') loadTopicById('gd-2');
+      else if (activeRoomName === 'ROOM 03') loadTopicById('gd-3');
+      else if (activeRoomName === 'FINALE STAGE') {
+        loadTopicById('finale-1');
+        applyDurationSeconds(15 * 60, 'GRAND FINALE');
+      }
+
+      showToast(`ACTIVE VENUE: ${activeRoomName}`);
+    }
+
+    // =========================================================================
+    // 7. TOPIC REPOSITORY, SHUTTER CURTAIN & MULTI-LAPTOP URL HASH SYNC
+    // =========================================================================
+    function loadTopicsFromStorageOrHash() {
+      // Priority 1: URL Hash (#topics=...) for instant multi-laptop sync
+      try {
+        const hash = window.location.hash || '';
+        if (hash.includes('topics=')) {
+          const encoded = hash.split('topics=')[1].split('&')[0];
+          const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+          if (Array.isArray(decoded) && decoded.length > 0) {
+            topics = decoded;
+            saveTopicsToStorage();
+            showToast(`🔗 LOADED ${topics.length} SYNCED TOPICS FROM LINK`);
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Hash topic decode skipped:', e);
+      }
+
+      // Priority 2: LocalStorage
+      try {
+        const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            topics = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('LocalStorage read skipped:', e);
+      }
+
+      // Priority 3: Default Curated Topics
+      topics = DEFAULT_TOPICS.map(t => ({ ...t }));
+    }
+
+    function saveTopicsToStorage() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(topics));
+      } catch (e) {
+        console.warn('LocalStorage save skipped:', e);
+      }
+      document.getElementById('count-all').textContent = topics.length;
+      document.getElementById('sync-status-count').textContent = `${topics.length} ACTIVE PROMPTS READY`;
+    }
+
+    function renderStageTopic() {
+      if (topics.length === 0) return;
+      if (activeTopicIndex >= topics.length) activeTopicIndex = 0;
+
+      const t = topics[activeTopicIndex];
+      document.getElementById('stage-panel-badge').textContent = t.panel || 'DISCUSSION PANEL';
+      document.getElementById('stage-category-pill').textContent = t.tag || t.category || 'GENERAL';
+      document.getElementById('stage-topic-headline').textContent = `“${t.prompt}”`;
+      document.getElementById('stage-topic-context').textContent = t.context || 'First-Year Focus: Share clear, practical perspectives and build constructively on peers’ ideas.';
+    }
+
+    function loadTopicById(id) {
+      const idx = topics.findIndex(t => t.id === id);
+      if (idx !== -1) {
+        activeTopicIndex = idx;
+        renderStageTopic();
+        renderTopicBankGrid();
+      }
+    }
+
+    function loadTopicAndReturnToStage(idx) {
+      if (idx < 0 || idx >= topics.length) return;
+      activeTopicIndex = idx;
+      renderStageTopic();
+      renderTopicBankGrid();
+      goToSlide(1);
+      showToast(`LOADED TO ARENA STAGE: ${topics[idx].panel}`);
+    }
+
+    function cycleTopic(delta) {
+      if (topics.length === 0) return;
+      activeTopicIndex = (activeTopicIndex + delta + topics.length) % topics.length;
+      renderStageTopic();
+      renderTopicBankGrid();
+    }
+
+    function syncShutterUI() {
+      const visibleBox = document.getElementById('topic-visible-container');
+      const shutterBox = document.getElementById('topic-classified-shutter');
+      const btnLabel = document.getElementById('shutter-btn-label');
+      const btnIcon = document.getElementById('shutter-btn-icon');
+
+      if (isTopicHidden) {
+        visibleBox.classList.add('hidden');
+        shutterBox.classList.remove('hidden');
+        btnLabel.textContent = 'REVEAL TOPIC [R]';
+        btnIcon.textContent = '◎';
+      } else {
+        visibleBox.classList.remove('hidden');
+        shutterBox.classList.add('hidden');
+        btnLabel.textContent = 'HIDE TOPIC [R]';
+        btnIcon.textContent = '◉';
+      }
+    }
+
+    function toggleTopicShutter() {
+      isTopicHidden = !isTopicHidden;
+      syncShutterUI();
+      showToast(isTopicHidden ? 'TOPIC CLASSIFIED ON STAGE' : 'TOPIC REVEALED LIVE');
+    }
+
+    function cycleTopic(delta) {
+      if (topics.length === 0) return;
+      activeTopicIndex = (activeTopicIndex + delta + topics.length) % topics.length;
+      renderStageTopic();
+      renderTopicBankGrid();
+    }
+
+    function toggleTopicShutter() {
+      isTopicHidden = !isTopicHidden;
+      const visibleBox = document.getElementById('topic-visible-container');
+      const shutterBox = document.getElementById('topic-classified-shutter');
+      const btnLabel = document.getElementById('shutter-btn-label');
+      const btnIcon = document.getElementById('shutter-btn-icon');
+
+      if (isTopicHidden) {
+        visibleBox.classList.add('hidden');
+        shutterBox.classList.remove('hidden');
+        btnLabel.textContent = 'REVEAL TOPIC [R]';
+        btnIcon.textContent = '◎';
+        showToast('TOPIC CLASSIFIED ON STAGE');
+      } else {
+        visibleBox.classList.remove('hidden');
+        shutterBox.classList.add('hidden');
+        btnLabel.textContent = 'HIDE TOPIC [R]';
+        btnIcon.textContent = '◉';
+        showToast('TOPIC REVEALED LIVE');
+      }
+    }
+
+    function setTopicFilter(btn) {
+      activeCategoryFilter = btn.getAttribute('data-filter');
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.className = 'filter-pill px-3.5 py-1.5 rounded-full border border-obsidian bg-boneLight text-obsidian hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase tracking-wider transition-all';
+      });
+      btn.className = 'filter-pill px-3.5 py-1.5 rounded-full bg-obsidian text-boneLight font-mono text-xs font-bold uppercase tracking-wider transition-all';
+      renderTopicBankGrid();
+    }
+
+    function renderTopicBankGrid() {
+      const grid = document.getElementById('topic-bank-grid');
+      grid.innerHTML = '';
+
+      topics.forEach((item, idx) => {
+        if (activeCategoryFilter !== 'ALL' && item.category !== activeCategoryFilter) {
+          return;
+        }
+
+        const isCurrent = idx === activeTopicIndex;
+        const numLabel = String(idx + 1).padStart(3, '0');
+
+        const card = document.createElement('article');
+        card.className = isCurrent
+          ? 'rounded-2xl bg-petroleum text-boneLight border-2 border-obsidian p-5 flex flex-col justify-between gap-4 shadow-sm transition-all'
+          : 'rounded-2xl bg-boneLight text-obsidian border border-obsidian hover:border-vermilion p-5 flex flex-col justify-between gap-4 transition-all group';
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-extrabold ${isCurrent ? 'text-vermilion' : 'text-obsidian/50'}">${numLabel}</span>
+                <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider ${
+                  isCurrent ? 'bg-vermilion text-white' : 'bg-stoneCanvas text-obsidian border border-obsidian/20'
+                }">
+                  ${escapeHtml(item.panel)}
+                </span>
+              </div>
+              <button type="button" onclick="removeTopic(${idx})" title="Remove Topic" class="w-6 h-6 rounded-full font-mono text-xs flex items-center justify-center opacity-50 hover:opacity-100 hover:bg-vermilion hover:text-white transition-all">
+                ✕
+              </button>
+            </div>
+
+            <h3 class="font-grotesk font-bold text-base sm:text-lg leading-snug">
+              “${escapeHtml(item.prompt)}”
+            </h3>
+            <p class="text-xs mt-2 ${isCurrent ? 'text-boneLight/70' : 'text-obsidian/65'} line-clamp-2">
+              ${escapeHtml(item.context || '')}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t ${isCurrent ? 'border-boneLight/15' : 'border-hairline'} flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-widest ${isCurrent ? 'text-boneLight/70' : 'text-obsidian/55'}">
+              ${escapeHtml(item.tag || item.category)}
+            </span>
+
+            <button type="button" onclick="loadTopicAndReturnToStage(${idx})" class="px-3.5 py-1.5 rounded-full font-mono text-[11px] font-extrabold uppercase tracking-wider transition-all ${
+              isCurrent
+                ? 'bg-boneLight text-obsidian hover:bg-vermilion hover:text-white'
+                : 'bg-obsidian text-boneLight group-hover:bg-vermilion group-hover:text-white'
+            }">
+              ${isCurrent ? 'ACTIVE ON STAGE →' : 'LOAD TO ARENA STAGE →'}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function submitCustomTopic(e) {
+      e.preventDefault();
+      const panelInput = document.getElementById('new-panel-slot');
+      const catSelect = document.getElementById('new-topic-category');
+      const stmtInput = document.getElementById('new-topic-statement');
+      const noteInput = document.getElementById('new-topic-note');
+      const autoStage = document.getElementById('new-topic-auto-stage').checked;
+
+      const prompt = stmtInput.value.trim();
+      if (!prompt) return;
+
+      const panel = (panelInput.value.trim() || 'CUSTOM PANEL').toUpperCase();
+      const category = catSelect.value;
+      const context = noteInput.value.trim() || 'Custom Moderator Prompt: Share structured, practical perspectives.';
+
+      topics.unshift({
+        id: 'custom-' + Date.now(),
+        panel,
+        category,
+        tag: category,
+        prompt,
+        context
+      });
+
+      saveTopicsToStorage();
+      renderTopicBankGrid();
+
+      panelInput.value = '';
+      stmtInput.value = '';
+      noteInput.value = '';
+
+      if (autoStage) {
+        activeTopicIndex = 0;
+        renderStageTopic();
+        if (isTopicHidden) {
+          isTopicHidden = false;
+          syncShutterUI();
+        }
+        goToSlide(1);
+        showToast('✅ ADDED & PROJECTED ON LIVE STAGE');
+      } else {
+        showToast('✅ CUSTOM TOPIC SAVED TO REPOSITORY');
+      }
+    }
+
+    function removeTopic(idx) {
+      if (topics.length <= 1) {
+        showToast('AT LEAST ONE TOPIC MUST REMAIN');
+        return;
+      }
+      topics.splice(idx, 1);
+      if (activeTopicIndex >= topics.length) activeTopicIndex = 0;
+      saveTopicsToStorage();
+      renderStageTopic();
+      renderTopicBankGrid();
+      showToast('TOPIC REMOVED');
+    }
+
+    function copySyncUrl() {
+      try {
+        const encoded = btoa(encodeURIComponent(JSON.stringify(topics)));
+        const base = window.location.href.split('#')[0].split('?')[0];
+        const syncLink = `${base}#topics=${encoded}`;
+        window.location.hash = `topics=${encoded}`;
+        copyToClipboardFallback(syncLink);
+        showToast('🔗 SYNC URL COPIED — OPEN ON OTHER ROOM LAPTOPS');
+      } catch (err) {
+        showToast('UNABLE TO GENERATE SYNC URL');
+      }
+    }
+
+    function exportTopicsJson() {
+      copyToClipboardFallback(JSON.stringify(topics, null, 2));
+      showToast('📋 TOPICS JSON COPIED TO CLIPBOARD');
+    }
+
+    function toggleJsonImportBox() {
+      document.getElementById('json-import-box').classList.toggle('hidden');
+    }
+
+    function applyJsonImport() {
+      const raw = document.getElementById('json-import-textarea').value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0 || !parsed[0].prompt) {
+          throw new Error('Invalid topic array');
+        }
+        topics = parsed.map((item, idx) => ({
+          id: item.id || `imp-${Date.now()}-${idx}`,
+          panel: String(item.panel || item.tag || 'IMPORTED PANEL').toUpperCase(),
+          category: String(item.category || 'CUSTOM').toUpperCase(),
+          tag: String(item.tag || 'IMPORTED').toUpperCase(),
+          prompt: String(item.prompt),
+          context: String(item.context || 'Imported discussion topic.')
+        }));
+        activeTopicIndex = 0;
+        saveTopicsToStorage();
+        renderStageTopic();
+        renderTopicBankGrid();
+        document.getElementById('json-import-textarea').value = '';
+        toggleJsonImportBox();
+        showToast(`✅ IMPORTED ${topics.length} TOPICS`);
+      } catch (err) {
+        showToast('❌ INVALID JSON FORMAT');
+      }
+    }
+
+    function resetToDefaultTopics() {
+      topics = DEFAULT_TOPICS.map(t => ({ ...t }));
+      activeTopicIndex = 0;
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      saveTopicsToStorage();
+      renderStageTopic();
+      renderTopicBankGrid();
+      showToast('↺ RESTORED DEFAULT INNOVERSE 3.0 TOPICS');
+    }
+
+    // =========================================================================
+    // 8. UTILITIES, KEYBOARD SHORTCUTS & INITIALIZATION
+    // =========================================================================
+    function toggleProjectorFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('PRESS F11 FOR FULLSCREEN PROJECTOR MODE');
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function copyToClipboardFallback(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        console.warn('Clipboard copy failed:', err);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2.5 rounded-full bg-obsidian text-boneLight border border-boneLight/20 font-mono text-xs font-bold uppercase tracking-wider shadow-lg transition-all duration-300';
+      toast.textContent = msg;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag]));
+    }
+
+    // Keyboard Controls: Left/Right Arrows (Slides), Spacebar (Timer), B (Bell), R (Reveal)
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepSlide(-1);
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        toggleChronograph();
+      } else if (e.key === 'b' || e.key === 'B') {
+        triggerBell(1);
+      } else if (e.key === 'r' || e.key === 'R') {
+        toggleTopicShutter();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      goToSlide(currentSlide);
+    });
+
+    // Initialize everything cleanly on window load
+    window.onload = function () {
+      loadTopicsFromStorageOrHash();
+      saveTopicsToStorage();
+      renderStageTopic();
+      syncShutterUI();
+      renderTopicBankGrid();
+      updateClockUI();
+      goToSlide(0);
+    };
+  </script>
+</body>
+</html>
