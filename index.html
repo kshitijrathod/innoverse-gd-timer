@@ -52,7 +52,7 @@
       --accent-crimson: #BE123C;
     }
 
-    * {
+- {
       box-sizing: border-box;
     }
 
@@ -545,7 +545,7 @@
           <!-- Filter Pills -->
           <div class="flex flex-wrap items-center gap-1.5" id="topic-category-filters">
             <button type="button" data-filter="ALL" onclick="setTopicFilter(this)" class="filter-pill px-3.5 py-1.5 rounded-full bg-obsidian text-boneLight font-mono text-xs font-bold uppercase tracking-wider transition-all">
-              ALL (<span id="count-all">11</span>)
+              ALL (<span id="count-all">17</span>)
             </button>
             <button type="button" data-filter="ROUND 1" onclick="setTopicFilter(this)" class="filter-pill px-3.5 py-1.5 rounded-full border border-obsidian bg-boneLight text-obsidian hover:bg-obsidian hover:text-boneLight font-mono text-xs font-bold uppercase tracking-wider transition-all">
               ROUND 1 (GD-1 TO GD-5)
@@ -716,7 +716,7 @@
 
             <div class="relative z-10 pt-4 border-t border-boneLight/15 flex items-center justify-between font-mono text-[11px] text-boneLight/65">
               <span>GITHUB PAGES COMPATIBLE</span>
-              <span id="sync-status-count">11 ACTIVE PROMPTS READY</span>
+              <span id="sync-status-count">17 ACTIVE PROMPTS READY</span>
             </div>
           </div>
 
@@ -934,7 +934,7 @@
   <!-- ======================================================================= -->
   <script>
     // =========================================================================
-    // 1. DEFAULT FIRST-YEAR FRIENDLY INNOVERSE 3.0 TOPIC REPOSITORY (11 TOPICS)
+    // 1. DEFAULT FIRST-YEAR FRIENDLY INNOVERSE 3.0 TOPIC REPOSITORY (17 TOPICS)
     // =========================================================================
     const DEFAULT_TOPICS = [
       {
@@ -1024,6 +1024,54 @@
         tag: 'CAMPUS CULTURE',
         prompt: 'Is College Fest Volunteering Worth the Time Spent Away from Studies?',
         context: 'Backup Prompt: Explore leadership, event management skills, and academic time balance.'
+      },
+      {
+        id: 'ca-1',
+        panel: 'GRAND FINALE • CURRENT AFFAIRS',
+        category: 'GRAND FINALE',
+        tag: 'INDIAN POLITY',
+        prompt: 'Delimitation in India: Fair Population Representation or Penalty on Progressive States?',
+        context: 'Championship Prompt: Weigh democratic equality (one person, one vote) against states that successfully controlled population growth.'
+      },
+      {
+        id: 'ca-2',
+        panel: 'GRAND FINALE • CURRENT AFFAIRS',
+        category: 'GRAND FINALE',
+        tag: 'GOVERNANCE',
+        prompt: 'One Nation, One Election: Governance Efficiency or Threat to Federalism?',
+        context: 'Championship Prompt: Debate cost savings and continuous policy execution versus regional issues getting overshadowed in simultaneous polls.'
+      },
+      {
+        id: 'ca-3',
+        panel: 'BACKUP POOL • CURRENT AFFAIRS',
+        category: 'BACKUP POOL',
+        tag: 'TECH POLICY',
+        prompt: 'Deepfakes & Synthetic Media: Should AI-Generated Content Require Mandatory Watermarking?',
+        context: 'Backup Prompt: Discuss election integrity, online misinformation, and free-speech/creative boundaries in the AI era.'
+      },
+      {
+        id: 'ca-4',
+        panel: 'BACKUP POOL • CURRENT AFFAIRS',
+        category: 'BACKUP POOL',
+        tag: 'ECONOMY & LABOR',
+        prompt: 'Quick-Commerce & Gig Workers: Flexible Employment or Exploitation Without Social Security?',
+        context: 'Backup Prompt: Examine 10-minute delivery platforms, algorithm-driven targets, and minimum wage/insurance protections.'
+      },
+      {
+        id: 'ca-5',
+        panel: 'BACKUP POOL • CURRENT AFFAIRS',
+        category: 'BACKUP POOL',
+        tag: 'DIGITAL SOCIETY',
+        prompt: 'Minimum Age Limits for Social Media: Essential Youth Protection or Unenforceable Censorship?',
+        context: 'Backup Prompt: Analyze teen mental health and screen addiction against digital privacy and ID-verification risks.'
+      },
+      {
+        id: 'ca-6',
+        panel: 'BACKUP POOL • CURRENT AFFAIRS',
+        category: 'BACKUP POOL',
+        tag: 'SUSTAINABILITY',
+        prompt: 'India\'s Push for Electric Vehicles: Green Revolution or Premature Without Charging & Grid Readiness?',
+        context: 'Backup Prompt: Compare urban air-quality goals and subsidies against battery recycling, charging gaps, and coal-powered grids.'
       }
     ];
 
