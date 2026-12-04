@@ -52,7 +52,7 @@
       --accent-crimson: #BE123C;
     }
 
-- {
+    * {
       box-sizing: border-box;
     }
 
@@ -201,6 +201,9 @@
         <button type="button" data-room="FINALE STAGE" onclick="selectRoom(this)" class="room-pill px-3 py-1 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider text-vermilion hover:bg-vermilion hover:text-white transition-all">
           FINALE STAGE
         </button>
+      </div>
+    </div>
+
     <!-- Center: 5 Horizontal Slide Navigation Tabs with Animated Sliding Underline -->
     <nav aria-label="Horizontal Slides" class="hidden xl:flex items-center relative h-full">
       <div class="flex items-center gap-1 relative h-full" id="nav-tabs-wrapper">
@@ -315,19 +318,19 @@
         <div class="relative z-10 pt-5 border-t border-obsidian grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="p-3.5 rounded-xl bg-stoneCanvas border border-obsidian/20">
             <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-obsidian/55">EVENT CAPACITY</span>
-            <span class="font-display font-extrabold text-lg sm:text-xl text-obsidian mt-0.5 block">50 PARTICIPANTS</span>
+            <span class="font-display font-extrabold text-lg sm:text-xl text-obsidian mt-0.5 block">33 PARTICIPANTS</span>
           </div>
           <div class="p-3.5 rounded-xl bg-stoneCanvas border border-obsidian/20">
             <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-obsidian/55">QUALIFIER STRUCTURE</span>
-            <span class="font-display font-extrabold text-lg sm:text-xl text-petroleum mt-0.5 block">5 PANELS × 10 SEATS</span>
+            <span class="font-display font-extrabold text-lg sm:text-xl text-petroleum mt-0.5 block">4 PANELS (9-8-8-8)</span>
           </div>
           <div class="p-3.5 rounded-xl bg-stoneCanvas border border-obsidian/20">
             <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-obsidian/55">EVALUATION STANDARD</span>
             <span class="font-display font-extrabold text-lg sm:text-xl text-obsidian mt-0.5 block">100-POINT RUBRIC</span>
           </div>
           <div class="p-3.5 rounded-xl bg-petroleum text-boneLight border border-obsidian">
-            <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-boneLight/65">ACTIVE ARENA ROOMS</span>
-            <span class="font-display font-extrabold text-lg sm:text-xl text-white mt-0.5 block">ROOMS 106, 109 &amp; 03</span>
+            <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-boneLight/65">ACTIVE ARENA VENUE</span>
+            <span class="font-display font-extrabold text-lg sm:text-xl text-white mt-0.5 block">ROOM A109 • 9:00 AM</span>
           </div>
         </div>
 
@@ -362,8 +365,8 @@
 
             <!-- Dramatic [R] Hide / Reveal Topic Shutter Button -->
             <button id="shutter-toggle-btn" type="button" onclick="toggleTopicShutter()" class="px-4 py-2 rounded-full bg-vermilion hover:bg-ember text-white font-mono text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm">
-              <span id="shutter-btn-icon">◉</span>
-              <span id="shutter-btn-label">HIDE TOPIC [R]</span>
+              <span id="shutter-btn-icon">◎</span>
+              <span id="shutter-btn-label">REVEAL TOPIC [R]</span>
             </button>
           </div>
 
@@ -375,7 +378,7 @@
             </div>
 
             <!-- Visible Topic Typography -->
-            <div id="topic-visible-container" class="transition-all duration-300">
+            <div id="topic-visible-container" class="hidden transition-all duration-300">
               <h1 id="stage-topic-headline" class="font-grotesk font-bold text-2xl sm:text-4xl xl:text-[2.75rem] leading-[1.15] tracking-tight text-white">
                 “75% Mandatory Attendance in College: Necessary Discipline or Outdated Rule?”
               </h1>
@@ -385,7 +388,7 @@
             </div>
 
             <!-- Classified Shutter Overlay (When Hidden Before Topic Reveal) -->
-            <div id="topic-classified-shutter" class="hidden rounded-xl border border-boneLight/25 bg-petroleumDeep/90 p-6 sm:p-8 text-center backdrop-blur-sm">
+            <div id="topic-classified-shutter" class="rounded-xl border border-boneLight/25 bg-petroleumDeep/90 p-6 sm:p-8 text-center backdrop-blur-sm">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-vermilion/20 border border-vermilion text-vermilion font-mono text-[11px] font-bold uppercase tracking-widest mb-3">
                 <span>● STANDBY MODE</span>
               </div>
@@ -393,7 +396,7 @@
                 TOPIC CLASSIFIED — PRESS REVEAL [R]
               </h2>
               <p class="font-mono text-xs text-boneLight/65 uppercase tracking-wider mt-2">
-                SEAT ALL 10 PARTICIPANTS (SEAT 01 — 10) BEFORE UNLOCKING PROMPT
+                SEAT ALL PARTICIPANTS BEFORE UNLOCKING PROMPT
               </p>
             </div>
           </div>
@@ -679,7 +682,7 @@
                 Sync Custom Topics Across Rooms 106, 109 &amp; Room 3
               </h3>
               <p class="text-xs sm:text-sm text-boneLight/75 leading-relaxed">
-                Added custom topics on the main desk laptop? Click <strong>“Copy Shareable Sync Link”</strong> below. All custom topics are encoded directly into the URL hash (<code class="text-vermilion font-mono">#topics=...</code>) so opening that link on any classroom laptop loads the exact same topic bank instantly.
+                Added custom topics on the main desk laptop? Click <strong>“Copy Shareable Sync Link”</strong> below. All active topics are encoded directly into the URL hash (<code class="text-vermilion font-mono">#topics=...</code>) so opening that link on any classroom laptop loads the exact same topic bank.
               </p>
 
               <!-- Primary Sync URL Button -->
@@ -743,7 +746,7 @@
             </h2>
           </div>
           <span class="px-3 py-1 rounded-full bg-obsidian text-boneLight font-mono text-xs font-bold uppercase tracking-widest">
-            50 PARTICIPANTS • 3 ROOMS • 90 MIN WINDOW
+            33 PARTICIPANTS • 4 PANELS • ROOM A109
           </span>
         </div>
 
@@ -755,40 +758,40 @@
             <div>
               <div class="flex items-center justify-between pb-3 mb-4 border-b border-hairline">
                 <span class="font-mono text-xs font-extrabold uppercase tracking-widest text-vermilion">01 // SESSION CYCLES</span>
-                <span class="font-mono text-[11px] font-bold uppercase text-obsidian/60">10 SEATS / PANEL</span>
+                <span class="font-mono text-[11px] font-bold uppercase text-obsidian/60">8–9 SEATS / PANEL</span>
               </div>
 
               <div class="space-y-4">
                 <div class="p-4 rounded-xl bg-stoneCanvas border border-obsidian">
                   <div class="flex items-center justify-between mb-1.5">
-                    <h3 class="font-grotesk font-bold text-base uppercase">ROUND 1 QUALIFIERS (GD-1 TO 5)</h3>
+                    <h3 class="font-grotesk font-bold text-base uppercase">ROUND 1 QUALIFIERS (PANELS 1–4)</h3>
                     <span class="px-2 py-0.5 rounded bg-obsidian text-boneLight font-mono text-[10px] font-bold">20 MIN CYCLE</span>
                   </div>
                   <ul class="space-y-1.5 text-xs font-mono text-obsidian/85">
                     <li>• <strong>02 MIN:</strong> Topic Reveal &amp; Silent Prep</li>
                     <li>• <strong>13 MIN:</strong> Open Peer Discussion (30–40s turns)</li>
-                    <li>• <strong>02 MIN:</strong> Closing Synthesis (12s / Seat 1–10)</li>
-                    <li>• <strong>03 MIN:</strong> QR Score Lock &amp; Batch Switch</li>
+                    <li>• <strong>02 MIN:</strong> Closing Synthesis (12s / Seat)</li>
+                    <li>• <strong>03 MIN:</strong> Score Lock &amp; Batch Switch</li>
                   </ul>
                 </div>
 
                 <div class="p-4 rounded-xl bg-petroleum text-boneLight border border-obsidian">
                   <div class="flex items-center justify-between mb-1.5">
-                    <h3 class="font-grotesk font-bold text-base uppercase text-white">GRAND FINALE (ROOM 106)</h3>
-                    <span class="px-2 py-0.5 rounded bg-vermilion text-white font-mono text-[10px] font-bold">5 FINALISTS</span>
+                    <h3 class="font-grotesk font-bold text-base uppercase text-white">GRAND FINALE (ROOM A109)</h3>
+                    <span class="px-2 py-0.5 rounded bg-vermilion text-white font-mono text-[10px] font-bold">FINALISTS</span>
                   </div>
                   <ul class="space-y-1.5 text-xs font-mono text-boneLight/85">
                     <li>• <strong>03 MIN:</strong> Unseen Finale Prompt Prep</li>
                     <li>• <strong>15 MIN:</strong> Championship Open Discussion</li>
                     <li>• <strong>04 MIN:</strong> Final Concluding Pitch (45s each)</li>
-                    <li>• <strong>PANEL:</strong> Combined 6-Judge Evaluation</li>
+                    <li>• <strong>PANEL:</strong> Combined Judge Evaluation</li>
                   </ul>
                 </div>
               </div>
             </div>
 
             <div class="pt-3 border-t border-hairline font-mono text-[11px] text-obsidian/70">
-              <strong>TIME-CRUNCH BACKUP:</strong> 3 Panels × 20 Students (60 Cap) → Top 2/Panel advance.
+              <strong>REPORTING SLOTS:</strong> 9:00 AM • 9:30 AM • 10:00 AM • 10:30 AM
             </div>
           </div>
 
@@ -821,7 +824,7 @@
                   <span class="px-2.5 py-1 rounded-lg bg-crimsonAlert text-white font-mono text-xs font-extrabold shrink-0">00:00</span>
                   <div>
                     <h4 class="font-grotesk font-bold text-sm uppercase">FINAL DOUBLE CHIME (2× BELL)</h4>
-                    <p class="text-xs text-obsidian/75 mt-0.5">Open debate stops immediately. Proceed to Seat 1–10 closing summaries (no new points).</p>
+                    <p class="text-xs text-obsidian/75 mt-0.5">Open debate stops immediately. Proceed to closing summaries (no new points).</p>
                   </div>
                 </div>
               </div>
@@ -881,7 +884,7 @@
             </div>
 
             <div class="pt-3 border-t border-hairline font-mono text-[11px] text-obsidian/70">
-              <strong>ADVANCEMENT:</strong> Top 1 scorer per Round 1 panel advances to Grand Finale.
+              <strong>ADVANCEMENT:</strong> Top scorers per Round 1 panel advance to Grand Finale.
             </div>
           </div>
 
@@ -1075,7 +1078,7 @@
       }
     ];
 
-    const LOCAL_STORAGE_KEY = 'innoverse3_horizontal_gd_topics_v1';
+    const LOCAL_STORAGE_KEY = 'innoverse3_horizontal_gd_topics_v2';
 
     // =========================================================================
     // 2. APPLICATION STATE
@@ -1199,7 +1202,7 @@
     }, { passive: true });
 
     // =========================================================================
-    // 4. WEB AUDIO API SYNTHESIZED BRASS CHIME BELL (100% OFFLINE)
+    // 4. WEB AUDIO API SYNTHESIZED BRASS CHIME BELL (OFFLINE)
     // =========================================================================
     let audioCtx = null;
 
@@ -1220,7 +1223,6 @@
         if (!ctx) return;
         const now = ctx.currentTime + delaySec;
 
-        // Harmonic bell overtones for warm brass resonance
         const overtones = [
           { freq: 880.0, gain: 0.42, decay: 2.1 },
           { freq: 1760.0, gain: 0.18, decay: 1.4 },
@@ -1283,19 +1285,16 @@
       miniEl.textContent = formatted;
       allocatedEl.textContent = `OF ${formatTime(totalDurationSec)} ALLOCATED`;
 
-      // SVG Stroke Dashoffset
       const fraction = totalDurationSec > 0 ? remainingSec / totalDurationSec : 0;
       const offset = RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, fraction)));
       ringEl.style.strokeDashoffset = offset;
 
-      // Reset alert states
       cardEl.classList.remove('timer-warning-glow', 'timer-expired-banner');
       digitsEl.classList.remove('text-ember', 'text-white');
 
       const autoWarn = document.getElementById('auto-warn-toggle').checked;
 
       if (remainingSec === 0) {
-        // EXPIRED STATE (CRIMSON RED)
         ringEl.style.stroke = '#FFFFFF';
         cardEl.classList.add('timer-expired-banner');
         digitsEl.classList.add('text-white');
@@ -1304,7 +1303,6 @@
         pulseDot.className = 'w-2.5 h-2.5 rounded-full bg-white animate-ping';
         miniDot.className = 'w-2 h-2 rounded-full bg-crimsonAlert animate-ping';
       } else if (autoWarn && totalDurationSec > 120 && remainingSec <= 120) {
-        // WARNING STATE (EMBER ORANGE AT <= 02:00)
         ringEl.style.stroke = '#EA580C';
         cardEl.classList.add('timer-warning-glow');
         digitsEl.classList.add('text-ember');
@@ -1313,7 +1311,6 @@
         pulseDot.className = 'w-2.5 h-2.5 rounded-full bg-ember animate-ping';
         miniDot.className = 'w-2 h-2 rounded-full bg-ember animate-ping';
       } else {
-        // NORMAL STATE (DEEP PETROLEUM TEAL)
         ringEl.style.stroke = '#0B252C';
         phaseBadge.className = 'font-mono text-xs font-extrabold uppercase tracking-widest text-obsidian';
         if (isRunning) {
@@ -1342,7 +1339,6 @@
         warningChimeFired = false;
       }
 
-      // Opening chime when launching from start
       if (remainingSec === totalDurationSec) {
         playBrassStrike(0);
       }
@@ -1469,7 +1465,6 @@
         isFinaleSelected ? 'bg-vermilion text-white' : 'bg-obsidian text-boneLight'
       }`;
 
-      // Smart room-to-topic pairing
       if (activeRoomName === 'ROOM 106') loadTopicById('gd-1');
       else if (activeRoomName === 'ROOM 109') loadTopicById('gd-2');
       else if (activeRoomName === 'ROOM 03') loadTopicById('gd-3');
@@ -1484,15 +1479,26 @@
     // =========================================================================
     // 7. TOPIC REPOSITORY, SHUTTER CURTAIN & MULTI-LAPTOP URL HASH SYNC
     // =========================================================================
+    function mergeMissingDefaults(existingList) {
+      const existingIds = new Set(existingList.map(t => t.id));
+      const merged = [...existingList];
+      DEFAULT_TOPICS.forEach(def => {
+        if (!existingIds.has(def.id)) {
+          merged.push({ ...def });
+        }
+      });
+      return merged;
+    }
+
     function loadTopicsFromStorageOrHash() {
-      // Priority 1: URL Hash (#topics=...) for instant multi-laptop sync
+      // Priority 1: URL Hash (#topics=...) for multi-laptop sync
       try {
         const hash = window.location.hash || '';
         if (hash.includes('topics=')) {
           const encoded = hash.split('topics=')[1].split('&')[0];
           const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
           if (Array.isArray(decoded) && decoded.length > 0) {
-            topics = decoded;
+            topics = mergeMissingDefaults(decoded);
             saveTopicsToStorage();
             showToast(`🔗 LOADED ${topics.length} SYNCED TOPICS FROM LINK`);
             return;
@@ -1502,13 +1508,13 @@
         console.warn('Hash topic decode skipped:', e);
       }
 
-      // Priority 2: LocalStorage
+      // Priority 2: LocalStorage (auto-migrating any newly added default topics)
       try {
         const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (stored) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            topics = parsed;
+            topics = mergeMissingDefaults(parsed);
             return;
           }
         }
@@ -1516,7 +1522,7 @@
         console.warn('LocalStorage read skipped:', e);
       }
 
-      // Priority 3: Default Curated Topics
+      // Priority 3: Default Curated Topics (All 17)
       topics = DEFAULT_TOPICS.map(t => ({ ...t }));
     }
 
@@ -1589,35 +1595,6 @@
       isTopicHidden = !isTopicHidden;
       syncShutterUI();
       showToast(isTopicHidden ? 'TOPIC CLASSIFIED ON STAGE' : 'TOPIC REVEALED LIVE');
-    }
-
-    function cycleTopic(delta) {
-      if (topics.length === 0) return;
-      activeTopicIndex = (activeTopicIndex + delta + topics.length) % topics.length;
-      renderStageTopic();
-      renderTopicBankGrid();
-    }
-
-    function toggleTopicShutter() {
-      isTopicHidden = !isTopicHidden;
-      const visibleBox = document.getElementById('topic-visible-container');
-      const shutterBox = document.getElementById('topic-classified-shutter');
-      const btnLabel = document.getElementById('shutter-btn-label');
-      const btnIcon = document.getElementById('shutter-btn-icon');
-
-      if (isTopicHidden) {
-        visibleBox.classList.add('hidden');
-        shutterBox.classList.remove('hidden');
-        btnLabel.textContent = 'REVEAL TOPIC [R]';
-        btnIcon.textContent = '◎';
-        showToast('TOPIC CLASSIFIED ON STAGE');
-      } else {
-        visibleBox.classList.remove('hidden');
-        shutterBox.classList.add('hidden');
-        btnLabel.textContent = 'HIDE TOPIC [R]';
-        btnIcon.textContent = '◉';
-        showToast('TOPIC REVEALED LIVE');
-      }
     }
 
     function setTopicFilter(btn) {
